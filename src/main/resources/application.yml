@@ -9,9 +9,9 @@ spring:
 
   datasource:
     # Example: jdbc:postgresql://<read-replica-host>:5432/geointel?sslmode=verify-full
-    url: ${DB_URL}
-    username: ${DB_USERNAME}
-    password: ${DB_PASSWORD}
+    url: ${GEOINTEL_DB_URL}
+    # username: ${DB_USERNAME}
+    # password: ${DB_PASSWORD}
     hikari:
       pool-name: geointel-read-pool
       read-only: true
@@ -35,9 +35,7 @@ spring:
 
   data:
     redis:
-      host: ${REDIS_HOST:localhost}
-      port: ${REDIS_PORT:6379}
-      password: ${REDIS_PASSWORD:}
+      url: ${REDIS_URL}
       timeout: 500ms              # a slow Redis must not stall requests
       connect-timeout: 1s
       ssl:
