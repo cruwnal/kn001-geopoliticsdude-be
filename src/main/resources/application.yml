@@ -43,7 +43,11 @@ spring:
 
 server:
   address: ${SERVER_ADDRESS:127.0.0.1}   # never bind to all interfaces by default
-  port: ${SERVER_PORT:8080}
+  port: ${SERVER_PORT:${PORT:8080}}      # PORT is injected by PaaS platforms such as Render
+
+geointel:
+  # PaaS only (Render): bind to the container's own IP instead of loopback. Never 0.0.0.0.
+  bind-container-ip: ${GEOINTEL_BIND_CONTAINER_IP:false}
 
 management:
   endpoints:

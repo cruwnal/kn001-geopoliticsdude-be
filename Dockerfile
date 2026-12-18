@@ -1,5 +1,6 @@
+# Red Hat UBI images from the anonymous-pull host, so CI/Render builds need no registry credentials.
 # ---- build stage -------------------------------------------------------------
-FROM registry.redhat.io/ubi9/openjdk-25:latest AS build
+FROM registry.access.redhat.com/ubi9/openjdk-25:latest AS build
 
 # Copy build files first so the dependency layer is cached until the pom changes.
 COPY --chown=185:0 .mvn/ /home/default/build/.mvn/
@@ -12,7 +13,7 @@ COPY --chown=185:0 src/ src/
 RUN sh mvnw -q -B -DskipTests package
 
 # ---- runtime stage -----------------------------------------------------------
-FROM registry.redhat.io/ubi9/openjdk-25-runtime:latest
+FROM registry.access.redhat.com/ubi9/openjdk-25-runtime:latest
 
 COPY --from=build --chown=185:0 /home/default/build/target/*.jar /deployments/app.jar
 

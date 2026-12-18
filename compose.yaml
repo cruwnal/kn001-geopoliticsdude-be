@@ -2,7 +2,7 @@
 # services, supplied through GEOINTEL_DB_URL and REDIS_URL (the same names as the GitHub secrets).
 # The app gets a fixed address on an isolated network so it can bind to that IP instead of 0.0.0.0.
 #
-# Images come from registry.redhat.io: run `docker login registry.redhat.io` first.
+# Base images are pulled anonymously from registry.access.redhat.com (no docker login needed).
 
 services:
   app:
