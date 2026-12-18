@@ -1,6 +1,6 @@
-# The app and Redis share an isolated bridge network with fixed addresses, so each service can bind
-# to its own specific internal IP instead of 0.0.0.0. PostgreSQL is NOT part of this stack: the
-# service reads the database populated by the Ingestion Worker (see GEOINTEL_DB_URL in .env).
+# Runs only the query API. PostgreSQL (populated by the Ingestion Worker) and Redis are external
+# services, supplied through GEOINTEL_DB_URL and REDIS_URL (the same names as the GitHub secrets).
+# The app gets a fixed address on an isolated network so it can bind to that IP instead of 0.0.0.0.
 #
 # Images come from registry.redhat.io: run `docker login registry.redhat.io` first.
 
@@ -8,12 +8,9 @@ services:
   app:
     build: .
     image: geointel-query-api:local
-    depends_on:
-      redis:
-        condition: service_healthy
     environment:
       GEOINTEL_DB_URL: ${GEOINTEL_DB_URL:?set GEOINTEL_DB_URL in .env}
-      REDIS_URL: redis://:${REDIS_PASSWORD:?set REDIS_PASSWORD in .env}@172.28.0.11:6379
+      REDIS_URL: ${REDIS_URL:?set REDIS_URL in .env}
       SERVER_ADDRESS: 172.28.0.10
     ports:
       - "127.0.0.1:8080:8080"   # published on the host loopback only
@@ -23,27 +20,6 @@ services:
     read_only: true
     tmpfs:
       - /tmp
-    cap_drop: [ALL]
-    security_opt:
-      - no-new-privileges:true
-    restart: unless-stopped
-
-  redis:
-    image: registry.redhat.io/rhel9/redis-7:latest
-    # Cache only: no persistence, bound to its own address. Not published to the host.
-    command: ["run-redis", "--bind", "172.28.0.11", "--save", "", "--appendonly", "no"]
-    environment:
-      REDIS_PASSWORD: ${REDIS_PASSWORD:?set REDIS_PASSWORD in .env}
-    healthcheck:
-      test: ["CMD-SHELL", "REDISCLI_AUTH=\"$$REDIS_PASSWORD\" redis-cli -h 172.28.0.11 ping | grep -q PONG"]
-      interval: 5s
-      timeout: 3s
-      retries: 10
-    networks:
-      geointel:
-        ipv4_address: 172.28.0.11
-    tmpfs:
-      - /var/lib/redis/data
     cap_drop: [ALL]
     security_opt:
       - no-new-privileges:true
