@@ -2,15 +2,15 @@
 # ---- build stage -------------------------------------------------------------
 FROM registry.access.redhat.com/ubi9/openjdk-25:latest AS build
 
-# Copy build files first so the dependency layer is cached until the pom changes.
-COPY --chown=185:0 .mvn/ /home/default/build/.mvn/
-COPY --chown=185:0 mvnw pom.xml /home/default/build/
+# Uses the Maven 3.9 bundled in this image; the Maven wrapper would need gzip, which the image lacks.
+# Copy the pom first so the dependency layer is cached until it changes.
+COPY --chown=185:0 pom.xml /home/default/build/
 WORKDIR /home/default/build
-RUN sh mvnw -q -B dependency:go-offline
+RUN mvn -q -B dependency:go-offline
 
 COPY --chown=185:0 src/ src/
 # Tests run in CI, not in the image build.
-RUN sh mvnw -q -B -DskipTests package
+RUN mvn -q -B -DskipTests package
 
 # ---- runtime stage -----------------------------------------------------------
 FROM registry.access.redhat.com/ubi9/openjdk-25-runtime:latest
