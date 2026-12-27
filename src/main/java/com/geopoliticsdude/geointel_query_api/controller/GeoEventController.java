@@ -2,6 +2,7 @@ package com.geopoliticsdude.geointel_query_api.controller;
 
 import com.geopoliticsdude.geointel_query_api.dto.BoundingBox;
 import com.geopoliticsdude.geointel_query_api.dto.EventClusterItemDto;
+import com.geopoliticsdude.geointel_query_api.dto.FeedCursor;
 import com.geopoliticsdude.geointel_query_api.dto.FeedResponseDto;
 import com.geopoliticsdude.geointel_query_api.dto.GeoEventFeedItemDto;
 import com.geopoliticsdude.geointel_query_api.service.GeoEventReadService;
@@ -16,7 +17,6 @@ import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-import java.time.Instant;
 import java.util.List;
 
 /**
@@ -47,7 +47,7 @@ public class GeoEventController {
 	public FeedResponseDto feed(
 			@RequestParam(defaultValue = "GLOBAL") @Pattern(regexp = REGION) String region,
 			@RequestParam(defaultValue = "ALL") @Pattern(regexp = SEVERITY) String severity,
-			@RequestParam(required = false) Instant cursor,
+			@RequestParam(required = false) FeedCursor cursor,
 			@RequestParam(defaultValue = "50") @Min(1) @Max(100) int limit) {
 		return service.findFeed(region, severity, cursor, limit);
 	}

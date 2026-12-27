@@ -1,6 +1,7 @@
 package com.geopoliticsdude.geointel_query_api.controller;
 
 import com.geopoliticsdude.geointel_query_api.dto.BoundingBox;
+import com.geopoliticsdude.geointel_query_api.dto.FeedCursor;
 import com.geopoliticsdude.geointel_query_api.dto.FeedResponseDto;
 import com.geopoliticsdude.geointel_query_api.service.GeoEventReadService;
 import org.junit.jupiter.api.Test;
@@ -9,7 +10,7 @@ import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
-import java.time.Instant;
+import java.time.LocalDate;
 import java.util.List;
 
 import static org.mockito.ArgumentMatchers.any;
@@ -43,13 +44,13 @@ class GeoEventControllerTests {
 	}
 
 	@Test
-	void feedParsesIsoCursor() throws Exception {
+	void feedParsesCompositeCursor() throws Exception {
 		when(service.findFeed(any(), any(), any(), eq(10))).thenReturn(new FeedResponseDto(List.of(), null, false));
 
-		mvc.perform(get("/api/v1/events/feed").param("cursor", "2026-01-01T00:00:00Z").param("limit", "10"))
+		mvc.perform(get("/api/v1/events/feed").param("cursor", "2026-01-01:42").param("limit", "10"))
 				.andExpect(status().isOk());
 
-		verify(service).findFeed("GLOBAL", "ALL", Instant.parse("2026-01-01T00:00:00Z"), 10);
+		verify(service).findFeed("GLOBAL", "ALL", new FeedCursor(LocalDate.of(2026, 1, 1), 42), 10);
 	}
 
 	@Test
