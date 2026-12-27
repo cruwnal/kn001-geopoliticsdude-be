@@ -10,8 +10,8 @@ spring:
   datasource:
     # Example: jdbc:postgresql://<read-replica-host>:5432/geointel?sslmode=verify-full
     url: ${GEOINTEL_DB_URL}
-    # username: ${DB_USERNAME}
-    # password: ${DB_PASSWORD}
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
     hikari:
       pool-name: geointel-read-pool
       read-only: true
