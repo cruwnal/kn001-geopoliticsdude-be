@@ -1,34 +1,31 @@
 package com.geopoliticsdude.geointel_query_api.repository;
 
-import com.geopoliticsdude.geointel_query_api.dto.EventClusterItemDto;
-import com.geopoliticsdude.geointel_query_api.dto.GeoEventFeedItemDto;
 import com.geopoliticsdude.geointel_query_api.entity.GeoEventEntity;
 import org.springframework.data.domain.Limit;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
-import java.time.Instant;
+import java.time.LocalDate;
 import java.util.List;
 
 /**
- * Targeted read queries that project straight into DTOs (no entity hydration).
+ * Targeted read queries over the immutable {@link GeoEventEntity}.
  * The sentinels {@code 'GLOBAL'} (region) and {@code 'ALL'} (severity) disable the respective filter;
  * the service guarantees no parameter is ever {@code null}.
  */
-public interface GeoEventRepository extends JpaRepository<GeoEventEntity, String> {
+public interface GeoEventRepository extends JpaRepository<GeoEventEntity, Long> {
 
+	/** {@code between} also excludes events without coordinates (NULL never matches). */
 	@Query("""
-			select new com.geopoliticsdude.geointel_query_api.dto.EventClusterItemDto(
-			    e.id, e.lat, e.lng, e.severity, e.title, e.locationName, e.occurredAt)
-			from GeoEventEntity e
+			select e from GeoEventEntity e
 			where (:region = 'GLOBAL' or e.regionCode = :region)
 			  and (:severity = 'ALL' or e.severity = :severity)
-			  and e.lng between :minLng and :maxLng
-			  and e.lat between :minLat and :maxLat
-			order by e.occurredAt desc
+			  and e.longitude between :minLng and :maxLng
+			  and e.latitude between :minLat and :maxLat
+			order by e.eventDate desc, e.id desc
 			""")
-	List<EventClusterItemDto> findClusterItems(
+	List<GeoEventEntity> findGeocoded(
 			@Param("region") String region,
 			@Param("severity") String severity,
 			@Param("minLng") double minLng,
@@ -37,33 +34,30 @@ public interface GeoEventRepository extends JpaRepository<GeoEventEntity, String
 			@Param("maxLat") double maxLat,
 			Limit limit);
 
+	/** Keyset page strictly after {@code (beforeDate, beforeId)} in {@code (event_date DESC, id DESC)} order. */
 	@Query("""
-			select new com.geopoliticsdude.geointel_query_api.dto.GeoEventFeedItemDto(
-			    e.id, e.title, e.summary, e.severity, e.regionCode, e.locationName,
-			    e.lat, e.lng, e.goldsteinScale, e.sourceUrl, e.sourceDomain, e.occurredAt)
-			from GeoEventEntity e
+			select e from GeoEventEntity e
 			where (:region = 'GLOBAL' or e.regionCode = :region)
 			  and (:severity = 'ALL' or e.severity = :severity)
-			  and e.occurredAt < :before
-			order by e.occurredAt desc
+			  and (e.eventDate < :beforeDate or (e.eventDate = :beforeDate and e.id < :beforeId))
+			order by e.eventDate desc, e.id desc
 			""")
-	List<GeoEventFeedItemDto> findFeedItemsBefore(
+	List<GeoEventEntity> findFeedBefore(
 			@Param("region") String region,
 			@Param("severity") String severity,
-			@Param("before") Instant before,
+			@Param("beforeDate") LocalDate beforeDate,
+			@Param("beforeId") long beforeId,
 			Limit limit);
 
+	/** Most widely reported first within the most recent days. */
 	@Query("""
-			select new com.geopoliticsdude.geointel_query_api.dto.GeoEventFeedItemDto(
-			    e.id, e.title, e.summary, e.severity, e.regionCode, e.locationName,
-			    e.lat, e.lng, e.goldsteinScale, e.sourceUrl, e.sourceDomain, e.occurredAt)
-			from GeoEventEntity e
+			select e from GeoEventEntity e
 			where e.severity = :severity
-			  and e.occurredAt >= :since
-			order by e.occurredAt desc
+			  and e.eventDate >= :since
+			order by e.eventDate desc, e.numSources desc nulls last, e.id desc
 			""")
-	List<GeoEventFeedItemDto> findBySeveritySince(
+	List<GeoEventEntity> findBySeveritySince(
 			@Param("severity") String severity,
-			@Param("since") Instant since,
+			@Param("since") LocalDate since,
 			Limit limit);
 }

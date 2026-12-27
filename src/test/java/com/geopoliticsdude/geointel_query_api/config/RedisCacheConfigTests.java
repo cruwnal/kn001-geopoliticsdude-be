@@ -45,9 +45,9 @@ class RedisCacheConfigTests {
 
 	@Test
 	void feedResponseSurvivesJsonRoundTripWithoutTypeMetadata() {
-		GeoEventFeedItemDto item = new GeoEventFeedItemDto("1", "t", "s", "HIGH", "MENA", "Cairo", 1.5, 2.5, 3.5f,
-				"https://x", "x", Instant.parse("2026-01-01T00:00:00Z"));
-		FeedResponseDto original = new FeedResponseDto(List.of(item), "2026-01-01T00:00:00Z", true);
+		GeoEventFeedItemDto item = new GeoEventFeedItemDto("1", "t", "HIGH", "MENA", "EG", "Cairo", 1.5, 2.5, 3.5,
+				4, "https://x", Instant.parse("2026-01-01T00:00:00Z"));
+		FeedResponseDto original = new FeedResponseDto(List.of(item), "2026-01-01:1", true);
 		SerializationPair<Object> pair = config(RedisCacheConfig.FEED).getValueSerializationPair();
 
 		ByteBuffer bytes = pair.write(original);
